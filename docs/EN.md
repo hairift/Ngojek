@@ -1,34 +1,24 @@
-<p align="center"><img src="../assets/logo.png" width="88" alt="Ngojek"></p>
+# Ngojek 0.2.0
 
-# Ngojek for Android and iOS
+[Indonesian guide](OPERASI.md) · [Download](https://github.com/hairift/Ngojek/releases/tag/v0.2.0) · [Interactive replay](https://github.com/hairift/Ngojek/releases/download/v0.2.0/simulasi.html)
 
-[Indonesian guide and screenshots](../README.md) · [Android preview](https://github.com/hairift/Ngojek/releases)
+Ngojek now separates customer, driver and merchant accounts. The app opens on an Indonesian sign-in screen. Live users cannot change roles from the dashboard. The server assigns the role when it authenticates a session. Driver and merchant registration require separate operator invitations.
 
-Ngojek is a Flutter pilot for requesting a motorcycle, a car for four, a larger car for six, or a meal. The interface is in Indonesian. Start in **Latihan** to try all three roles on one phone. This preview does not dispatch a commercial fleet.
+## Try three clients on one phone
 
-## Try a trip
+Choose **Simulasi 3 akun di satu HP**. The app starts a temporary loopback server and three independent WebSocket clients. Nothing is dispatched to the public. Closing the simulation discards the sample data.
 
-1. Open **Motor**. Keep Gedung Sate as the pickup, choose Stasiun Bandung and tap **Pesan**. Fares are illustrative and use straight-line distance. The road overlay uses OSRM when available.
-2. In **Pesanan**, switch to **Pengemudi**, select Motor and go online. Tap **Ambil pesanan**. Return to **Pelanggan** to see the driver or send a message.
-3. As the driver, tap **Mulai perjalanan** and then **Sudah dibayar • Selesai** to finish the simulation. Cash and external QRIS payments require manual confirmation. No money moves through the app.
-4. Open **Mitra** to publish a menu item with a photo and stock switch. For food orders, the merchant marks the food ready before a motorcycle courier can claim it.
+1. As Pelanggan, choose Motor from Gedung Sate to Stasiun Bandung. Check the fare and tap Pesan.
+2. As Pengemudi, select Motor, switch online and accept the request. As Pelanggan, check the driver's name and send a message.
+3. As Pengemudi, mark arrival, start and finish the ride. As Pelanggan, confirm arrival in Pesanan.
+4. Repeat with Kuliner. As Mitra, accept the order and mark it ready. The courier receives the offer only after that. Confirm delivery as the customer.
 
-## Run a shared pilot
+## Run a private server
 
-Install Flutter 3.47.1 and run the following from the repository root.
+Use the Windows executable or run **flutter pub get** and **dart run bin/server.dart**. Set KODE_MITRA and KODE_PENGEMUDI to separate long random invitation codes and DIREKTORI to a protected data directory. The default listener is 127.0.0.1 on port 8080. Configure a TLS reverse proxy with WebSocket upgrades and enter its HTTPS origin on each phone. Use separate email accounts. A new server starts with an empty catalog. Ask the merchant to add a menu item and the motorcycle driver to go online within 15 km of pickup.
 
-```sh
-flutter pub get
-dart analyze
-flutter test
-dart test/alur.dart
-dart run bin/server.dart
-```
+Run **dart analyze**, **flutter test**, **dart test/alur.dart**, and **dart test/lintas_akun.dart**. The last test registers and signs in users on a temporary server, performs a ride and a meal delivery, verifies the merchant cannot read chat, and checks logout. The offline replay shows data snapshots, not an active server.
 
-Before starting the server, set the AKUN environment variable to a JSON object mapping separate random tokens to pairs of account ID and role. Use unique IDs, roles Pelanggan, Pengemudi or Mitra, and include the sample merchant with ID dapur. See the [PowerShell example](OPERASI.md). Run one process on 127.0.0.1 port 8080 behind a TLS reverse proxy. In **Akun**, enter the WSS address and a different token on each device.
+The prerelease targets controlled evaluation. It requires operator hosting for actual devices. One server process stores JSON on disk. No email verification, automated QRIS settlement, production fleet, background dispatch, emergency support or high availability is included. Cash and external QRIS are confirmed manually. Search, routing and map tiles use Photon, OSRM and OpenStreetMap. Trip endpoints, order history, pictures and chat remain on disk. Use synthetic data. iOS installation requires Apple signing and provisioning.
 
-Use synthetic data. Nearby eligible drivers can see open requests within 15 km. Live driver coordinates are shared with the assigned customer during pickup and travel. Search uses Photon, map tiles use OpenStreetMap and routing uses OSRM. These services receive search terms or location information. Server order records, messages, photos and trip endpoints persist in data.json. There is no automatic retention limit. Driver location updates require the app in the foreground. Reconnect with the same driver identity after interruption.
-
-The pilot lacks commercial payment settlement, identity verification, incident handling, background notifications, production hosting and scale testing. Android release signing uses a private local key. iOS installation requires Apple signing and provisioning.
-
-© Muhammad Arif Triyana. Personal evaluation only. See [LICENSE](../LICENSE).
+© Muhammad Arif Triyana. Personal evaluation only. [License](../LICENSE).

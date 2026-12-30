@@ -2,62 +2,70 @@
 <h1 align="center">Ngojek</h1>
 <p align="center">Pesan kendaraan dan makanan, terima perjalanan, atau kelola menu dari satu aplikasi.</p>
 <p align="center">
-<a href="https://github.com/hairift/Ngojek/releases/tag/v0.1.0"><img alt="Versi 0.1.0" src="https://img.shields.io/badge/versi-0.1.0-1646ed"></a>
+<a href="https://github.com/hairift/Ngojek/releases/tag/v0.2.0"><img alt="Versi 0.2.0" src="https://img.shields.io/badge/versi-0.2.0-1646ed"></a>
 <img alt="Android 7+" src="https://img.shields.io/badge/Android-7.0%2B-18775a">
 <img alt="Flutter 3.47.1" src="https://img.shields.io/badge/Flutter-3.47.1-075cad">
 <a href="LICENSE"><img alt="Lisensi milik pribadi" src="https://img.shields.io/badge/lisensi-proprietari-102441"></a>
 </p>
-<p align="center"><a href="https://github.com/hairift/Ngojek/releases/download/v0.1.0/Ngojek-0.1.0.apk"><b>Unduh APK Android</b></a> · <a href="docs/OPERASI.md">Panduan aplikasi dan server</a> · <a href="docs/EN.md">English</a></p>
+<p align="center"><a href="https://github.com/hairift/Ngojek/releases/download/v0.2.0/Ngojek-0.2.0.apk"><b>Unduh APK Android</b></a> · <a href="docs/OPERASI.md">Panduan aplikasi dan server</a> · <a href="docs/EN.md">English</a></p>
 
-**Versi uji terbatas.** APK membuka mode latihan satu perangkat. Cobalah sebagai pelanggan, lalu ganti peran untuk menerima pesanan sendiri. Tidak ada armada publik atau pemrosesan pembayaran nyata. Uji antarperangkat memerlukan server pribadi.
+**Versi 0.2.0** memisahkan akun pelanggan, pengemudi dan mitra. Aplikasi langsung membuka halaman masuk. Pengguna layanan bersama hanya mendapat beranda dan tindakan milik peran yang disahkan server.
 
-<p align="center"><img src="docs/demo.gif" width="254" alt="Demo pemesanan Ngojek di Android"></p>
+## Lihat pesanan dari tiga sisi
 
-## Coba dalam satu menit
+![Pemutaran ulang data tiga akun](docs/lintas-akun.gif)
 
-1. Pilih **Motor** di Beranda. Jemput di Gedung Sate dan antar ke Stasiun Bandung.
-2. Periksa tarif dan tekan **Pesan**. Pilih peran **Pengemudi** di tab Pesanan.
-3. Aktifkan Motor dan tekan **Ambil pesanan**. Kembali ke **Pelanggan** untuk melihat perubahan status.
+[Unduh demo interaktif](https://github.com/hairift/Ngojek/releases/download/v0.2.0/simulasi.html) · [Data transaksi](docs/jejak.json) · [Skenario pengujian](test/lintas_akun.dart)
+
+Buka berkas HTML di browser. Pilih Motor atau Kuliner, lalu putar atau geser garis waktu. Rekaman di atas memperlihatkan data yang diterima tiga sambungan WebSocket selama pengujian. Gambar layar aplikasi ada di bawah.
+
+## Coba sendiri
+
+1. **Satu HP** — buka Simulasi 3 akun di satu HP. Pilih Motor dari Gedung Sate ke Stasiun Bandung. Ketuk Pesan. Tiga klien memakai server sementara di dalam perangkat.
+2. **Pengemudi** — aktifkan Motor, ambil pesanan, lalu kembali ke Pelanggan. Lihat nama pengemudi, posisi dan chat. Pengemudi menandai kedatangan, memulai perjalanan, lalu menyelesaikannya. Pelanggan mengonfirmasi penerimaan.
+3. **Kuliner** — setelah pelanggan memesan, mitra menerima dan menyiapkan menu. Tawaran untuk pengemudi motor muncul setelah makanan siap. Isi chat tidak dikirim ke dapur.
+
+Untuk akun di perangkat berbeda, jalankan [server Windows x64](https://github.com/hairift/Ngojek/releases/download/v0.2.0/Ngojek-Server.exe) atau server Dart dan ikuti [panduan HTTPS, WSS serta undangan](docs/OPERASI.md). Server baru tidak berisi akun atau menu contoh.
 
 ## Tampilan aplikasi
 
-| Beranda | Cari tujuan | Rute perjalanan |
+| Masuk | Daftar | Profil kendaraan |
 |:---:|:---:|:---:|
-| ![Beranda](docs/utama.png) | ![Cari tujuan](docs/cari.png) | ![Rute perjalanan](docs/rute.png) |
+| ![Masuk](docs/v02/masuk.png) | ![Daftar](docs/v02/daftar.png) | ![Profil kendaraan](docs/v02/registrasi.png) |
 
-| Tarif dan kapasitas | Mencari pengemudi | Pengemudi aktif |
+| Pelanggan | Katalog | Pilih tujuan |
 |:---:|:---:|:---:|
-| ![Tarif dan kapasitas](docs/tarif.png) | ![Mencari pengemudi](docs/pesan.png) | ![Pengemudi aktif](docs/online.png) |
+| ![Pelanggan](docs/v02/sim.png) | ![Katalog](docs/v02/kuliner.png) | ![Pilih tujuan](docs/v02/tujuan.png) |
 
-| Penjemputan | Perjalanan dan chat | Riwayat |
+| Rute dan total | Menunggu dapur | Pesanan mitra |
 |:---:|:---:|:---:|
-| ![Penjemputan](docs/klaim.png) | ![Perjalanan dan chat](docs/jalan.png) | ![Riwayat](docs/selesai.png) |
+| ![Rute dan total](docs/v02/rute.png) | ![Menunggu dapur](docs/v02/menunggu.png) | ![Pesanan mitra](docs/v02/dapur.png) |
 
-| Katalog | Jumlah makanan | Rute antar |
+| Sedang disiapkan | Siap diambil | Pengemudi |
 |:---:|:---:|:---:|
-| ![Katalog](docs/kuliner.png) | ![Jumlah makanan](docs/makanan.png) | ![Rute antar](docs/antar.png) |
+| ![Sedang disiapkan](docs/v02/masak.png) | ![Siap diambil](docs/v02/siap.png) | ![Pengemudi](docs/v02/ojol.png) |
 
-| QRIS manual | Buka dapur | Foto menu |
+| Tawaran masuk | Pengemudi menerima | Pelanggan memantau |
 |:---:|:---:|:---:|
-| ![QRIS manual](docs/bayar.png) | ![Buka dapur](docs/toko.png) | ![Foto menu](docs/mitra.png) |
+| ![Tawaran masuk](docs/v02/tawaran.png) | ![Pengemudi menerima](docs/v02/driver.png) | ![Pelanggan memantau](docs/v02/pantau.png) |
 
-| Ketersediaan | Pilihan kendaraan | Akun dan server |
+| Tiba di lokasi | Pengantaran | Konfirmasi |
 |:---:|:---:|:---:|
-| ![Ketersediaan](docs/stok.png) | ![Pilihan kendaraan](docs/driver.png) | ![Akun dan server](docs/akun.png) |
+| ![Tiba di lokasi](docs/v02/tiba.png) | ![Pengantaran](docs/v02/jalan.png) | ![Konfirmasi](docs/v02/konfirmasi.png) |
 
-## Layanan
+| Bukti pelanggan | Riwayat mitra | Tambah menu |
+|:---:|:---:|:---:|
+| ![Bukti pelanggan](docs/v02/diterima.png) | ![Riwayat mitra](docs/v02/rekap.png) | ![Tambah menu](docs/v02/mitra.png) |
 
-| Layanan | Penggunaan |
+## Fitur dan batas penggunaan
+
+| Akun | Kemampuan |
 |---|---|
-| Motor | Satu penumpang. Pengemudi motor juga menerima pesanan kuliner. |
-| Mobil dan Mobil XL | Pilihan empat atau enam penumpang dengan rincian tarif. |
-| Kuliner | Satu jenis menu per pesanan, jumlah sampai 20. Mitra menandai makanan siap sebelum kurir mengambil. |
-| Mitra | Foto galeri, harga, lokasi dapur, nama toko dan ketersediaan menu. |
-| Pesanan | Pencarian pengemudi dalam 15 km, klaim tunggal, lokasi aktif, chat, pembatalan sebelum berangkat dan riwayat. |
-| Peta | GPS, pin manual, pencarian tempat dan estimasi rute bila tersedia. Tarif contoh memakai jarak lurus. |
-| Pembayaran | Pilihan tunai atau QRIS eksternal, dengan pengecekan manual. |
+| Pelanggan | Motor, Mobil, XL, kuliner, lokasi GPS, pencarian tempat, estimasi rute, biaya, pembatalan, chat dan konfirmasi. |
+| Pengemudi | Profil kendaraan dan pelat, status aktif, penawaran dalam 15 km, klaim tunggal, pembaruan posisi serta riwayat. |
+| Mitra | Katalog, foto, lokasi, harga dan stok, terima atau tolak pesanan, tandai makanan siap. |
 
-[Hasil pengujian dan checksum APK](docs/UJI.md) · Peta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+Khusus evaluasi terbatas. Belum ada server publik, pembayaran QRIS otomatis, verifikasi identitas, pengalihan pesanan oleh operator atau pengujian beban produksi. Peta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Pengoperasian bersama membutuhkan pengelola server.
 
 ## Pengembangan
 
@@ -66,16 +74,20 @@ flutter pub get
 dart analyze
 flutter test
 dart test/alur.dart
+dart test/lintas_akun.dart
 flutter run
 ```
 
-- [Aplikasi Flutter](lib/main.dart) memuat tampilan, pemilihan peran dan koneksi. [Layanan](lib/layanan.dart) memeriksa tarif dan perpindahan status di mode latihan maupun di [server Dart](bin/server.dart).
-- [Panduan operasi](docs/OPERASI.md) menjelaskan akun WSS, lokasi, data yang disimpan, keterbatasan, dan penandatanganan APK. [Catatan desain](docs/DESAIN.md) membandingkan cakupan dengan Kemana.
-- [Pengujian otomatis](https://github.com/hairift/Ngojek/actions) mencakup kompilasi Android dan iOS tanpa sertifikat distribusi. APK rilis ditandatangani terpisah. Pemasangan iPhone memerlukan provisioning Apple. Belum ada IPA.
+[Hasil pengujian](docs/UJI.md) · [Perbandingan Kemana](docs/DESAIN.md) · [Panduan server](docs/OPERASI.md) · [Build otomatis](https://github.com/hairift/Ngojek/actions)
+
+Kode aplikasi berada di [lib](lib). Server [bin/server.dart](bin/server.dart) menggunakan mesin pesanan yang sama. Untuk menghasilkan ulang demo, jalankan pengujian lintas akun dengan variabel lingkungan BUKTI bernilai 1, kemudian jalankan `node tool/demo.mjs`.
 
 ## Identitas Ngojek
+
 
 <p align="center"><img src="assets/singa.png" width="40%" alt="Singa berhelm"><img src="assets/jaket.png" width="40%" alt="Konsep bagian belakang jaket Ngojek"></p>
 
 © 2026 **Muhammad Arif Triyana**. Hak cipta dilindungi. Penjualan kembali dan penggunaan komersial tanpa izin tertulis dilarang. Lihat [lisensi](LICENSE).
+
+
 

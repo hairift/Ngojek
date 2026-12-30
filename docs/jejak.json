@@ -1,0 +1,426 @@
+[
+  {
+    "aksi": "Tawaran muncul di Raka",
+    "Pelanggan": {
+      "id": 1,
+      "status": 1,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 1,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Dina melihat pengemudi",
+    "Pelanggan": {
+      "id": 1,
+      "status": 2,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 2,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Raka tiba dan menerima chat",
+    "Pelanggan": {
+      "id": 1,
+      "status": 2,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 2,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Raka berangkat",
+    "Pelanggan": {
+      "id": 1,
+      "status": 3,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 3,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Raka menyelesaikan perjalanan",
+    "Pelanggan": {
+      "id": 1,
+      "status": 4,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 4,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Dina mengonfirmasi penerimaan",
+    "Pelanggan": {
+      "id": 1,
+      "status": 4,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": true,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 1,
+      "status": 4,
+      "layanan": "Motor",
+      "total": 10000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": null,
+      "diterima": true,
+      "chat": 1
+    },
+    "Mitra": null
+  },
+  {
+    "aksi": "Pesanan masuk ke dapur",
+    "Pelanggan": {
+      "id": 2,
+      "status": 0,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": null,
+    "Mitra": {
+      "id": 2,
+      "status": 0,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": null,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Dago mulai memasak",
+    "Pelanggan": {
+      "id": 2,
+      "status": 0,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": null,
+    "Mitra": {
+      "id": 2,
+      "status": 0,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Tawaran muncul di Raka",
+    "Pelanggan": {
+      "id": 2,
+      "status": 1,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 1,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 1,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": null,
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Dina melihat pengemudi",
+    "Pelanggan": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": null,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Raka tiba dan menerima chat",
+    "Pelanggan": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 2,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Raka berangkat",
+    "Pelanggan": {
+      "id": 2,
+      "status": 3,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 3,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 3,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Raka menyelesaikan perjalanan",
+    "Pelanggan": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 1
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": false,
+      "chat": 0
+    }
+  },
+  {
+    "aksi": "Dina mengonfirmasi penerimaan",
+    "Pelanggan": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": true,
+      "chat": 1
+    },
+    "Pengemudi": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": true,
+      "chat": 1
+    },
+    "Mitra": {
+      "id": 2,
+      "status": 4,
+      "layanan": "1 × Nasi goreng",
+      "total": 30000,
+      "pengemudi": "Raka",
+      "tiba": true,
+      "disiapkan": true,
+      "diterima": true,
+      "chat": 0
+    }
+  }
+]

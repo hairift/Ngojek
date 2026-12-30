@@ -13,13 +13,18 @@ Huruf N membentuk lintasan yang diakhiri titik. Biru kobalt menandai tindakan ut
 - Pelanggan melihat pilihan tarif sebelum konfirmasi. [Panduan Uber](https://help.uber.com/id-ID/riders/article/how-to-request-a-ride--get-a-price-estimate?nodeId=67f41961-e0aa-4670-af32-58be02c7c492)
 - Pengemudi memilih tawaran dari daftar. [Taxsee Driver](https://play.google.com/store/apps/details/?hl=id&id=com.taxsee.driver)
 
-## Pemetaan terhadap Kemana
+## Perbandingan dengan Kemana
 
-| Area acuan | Implementasi Ngojek | Batas saat ini |
+Pemetaan berdasarkan kode Kotlin klien dan controller di salinan lokal Kemana-develop-0.0.1. Alur utama diuji dari ujung ke ujung. Tabel ini mencatat perbedaan yang masih ada.
+
+| Konsep Kemana | Ngojek 0.2 | Perbedaan dan batas |
 |---|---|---|
-| DriverController dan DriverDbController | Identitas ditentukan operator, posisi saat aktif, radius dan kelas kendaraan | Belum ada CRUD pengemudi berbasis email atau panel admin |
-| OrderController | Buat pesanan, klaim, pembatalan, perjalanan, riwayat | Pembatalan disimpan sebagai status. Belum ada pemulihan oleh operator |
-| PlaceController dan PlaceHereController | Pencarian Photon, GPS, titik peta, rute OSRM | Belum ada penyedia HERE atau pencarian dalam kotak batas khusus |
-| Sinkronisasi | WebSocket, status terpusat dan pembacaan ulang setelah sambung | Server satu proses dan aplikasi latar depan |
+| AuthActivity dan FormCompleteActivity | Pendaftaran email dan sandi, sesi per peran, nama, jenis kendaraan dan pelat | Belum memakai login Google, foto profil atau verifikasi email |
+| DriverDbController | Profil pengemudi disimpan dan dicari saat login. Kelas kendaraan dikunci server | Belum ada panel CRUD operator, pencarian publik berdasarkan email atau penghapusan mandiri |
+| DriverController dan LocationServices | Aktif/luring, koordinat GPS, arah marker, hitungan pengemudi tersedia dalam 15 km | Posisi tepat hanya terlihat oleh pelanggan terkait selama penjemputan dan perjalanan. Aplikasi harus aktif |
+| PlaceController dan PlaceHereController | GPS, pin, pencarian Photon, peta OpenStreetMap, rute OSRM sebelum memesan | Belum ada opsi HERE dan filter kotak batas. Peta pesanan aktif menunjukkan garis lurus dan posisi, bukan navigasi belokan |
+| MessagingPresenter, RabbitServices, OrderController | WebSocket untuk penawaran, pembatalan sebelum berangkat, status dan chat. Server memeriksa satu klaim per pesanan | Tanpa broker RabbitMQ. Belum ada antrean tahan gangguan atau push saat aplikasi ditutup |
+| OrderPresenter dan pelacakan | Terima, tiba di penjemputan, berangkat, selesai dan konfirmasi pelanggan | Belum ada perpindahan pengemudi oleh operator saat perjalanan berlangsung |
+| Mitra kuliner Ngojek | Katalog dan stok, foto, permintaan ke dapur, terima, siap diambil, antar, konfirmasi | Satu jenis menu per pesanan. QRIS manual |
 
-Kode dan aset referensi tidak disertakan. Pemetaan ini mencatat cakupan yang diperiksa dan belum membuktikan kesetaraan seluruh fitur.
+Bukti pengujian ada di [jejak transaksi](jejak.json) dan [catatan uji](UJI.md). Kode dan aset Kemana tidak disalin.

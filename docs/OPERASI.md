@@ -1,41 +1,41 @@
-# Menjalankan Ngojek
+# Panduan Ngojek 0.2.0
 
-## Latihan tanpa server
+## Uji di satu HP
 
-1. Pasang APK dari [rilis](https://github.com/hairift/Ngojek/releases). Pastikan penerbitnya hairift dan cocokkan SHA-256 dengan berkas pendamping.
-2. Ketuk **Motor**, biarkan Gedung Sate sebagai titik jemput, lalu pilih **Stasiun Bandung**. Aplikasi menampilkan tarif sebelum pemesanan. Tekan **Pesan**.
-3. Di **Pesanan**, pilih **Pengemudi**, lalu **Motor**. Aktifkan sakelar. Tekan **Ambil pesanan**. Pindah ke **Pelanggan** untuk melihat status dan mengirim pesan.
-4. Sebagai pengemudi, tekan **Mulai perjalanan**, kemudian **Sudah dibayar • Selesai** untuk menyimulasikan penyelesaian. Jangan lakukan pembayaran sungguhan.
-5. Untuk kuliner, pesan salah satu menu dan pilih tujuan. Ganti peran ke **Mitra** untuk menandai makanan siap. Pengemudi motor dapat mengambilnya. Buka tab **Mitra** untuk memilih foto, harga dan lokasi toko. Matikan sakelar stok untuk menyembunyikan menu.
+Pasang APK dari [rilis](https://github.com/hairift/Ngojek/releases/tag/v0.2.0). Buka **Simulasi 3 akun di satu HP** di bawah formulir masuk. Aplikasi membuka server sementara pada loopback dan tiga sambungan WebSocket. Tombol Pelanggan, Pengemudi, dan Mitra hanya ada dalam simulasi. Data tidak dikirim ke operator. GPS contoh berada di Gedung Sate. Peta, pencarian internet dan rute tetap memakai layanan pihak ketiga.
 
-Mode latihan memakai data terpisah di penyimpanan aplikasi. Posisi pengemudi latihan berada di Gedung Sate. Gunakan titik jemput di sekitarnya. Peta memerlukan internet. Kamera peta pertama kali berpusat di Bandung.
+1. **Pelanggan** memilih Motor, titik jemput Gedung Sate dan tujuan Stasiun Bandung. Tekan Pesan.
+2. **Pengemudi** memilih Motor dan menyalakan sakelar. Gulir di luar peta untuk melihat tombol Ambil pesanan. Peta dapat digeser sendiri.
+3. Kembali ke **Pelanggan**. Lihat nama Raka, status menuju jemput, dan coba kirim pesan lewat tombol kirim papan ketik.
+4. **Pengemudi** menekan Saya sudah tiba, Mulai perjalanan dan Sudah dibayar • Selesai. Dalam simulasi, jangan mengirim uang.
+5. **Pelanggan** membuka Pesanan dan menekan Saya sudah sampai.
+6. Ulangi dengan **Kuliner**. Sebelum kurir mendapat tawaran, buka **Mitra**, tekan Terima dan siapkan, kemudian Makanan siap diambil. Pengemudi motor dapat mengambilnya. Akhiri dengan Makanan sudah diterima di sisi pelanggan.
+7. Buka **Mitra → Dapur** untuk menambah foto, harga, nama toko dan lokasi. Kembali ke Pelanggan untuk memeriksa katalog. Tombol tutup di bagian atas menghapus sesi simulasi.
 
-## Uji bersama
+[Demo interaktif](https://github.com/hairift/Ngojek/releases/download/v0.2.0/simulasi.html) memutar hasil pengujian dua transaksi tanpa perlu aplikasi. Ini rekaman data, bukan sambungan ke armada.
 
-Semua perangkat harus tersambung ke satu server. Gunakan lingkungan uji terisolasi dan data fiktif. Siapkan Flutter 3.47.1 dengan Dart 3.13.1. Jalankan dari akar repositori.
+## Tiga perangkat dengan akun sungguhan
+
+Sediakan satu komputer server dengan direktori data privat, domain dan HTTPS. Gunakan lingkungan terbatas dengan data uji sampai pengamanan operasional selesai. APK tidak terikat ke domain tertentu. Gunakan satu alamat server yang sama untuk seluruh akun. Koneksi tidak akan bekerja dengan alamat localhost milik HP lain.
+
+### 1. Menjalankan server
+
+Di Windows x64, unduh Ngojek-Server.exe. Di PowerShell 7.2 atau lebih baru, jalankan perintah di bawah dari direktori berkas tersebut. Untuk pemasangan yang persisten, siapkan dua kode undangan berbeda di pengelola rahasia. Contoh ini membuat kode baru setiap kali dijalankan. Penggantian kode tidak menghapus akun.
 
 ```powershell
-flutter pub get
-dart analyze
-flutter test
-dart test/alur.dart
+$env:KODE_MITRA = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+$env:KODE_PENGEMUDI = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
+$env:DIREKTORI = Join-Path $HOME 'NgojekData'
+./Ngojek-Server.exe
 ```
 
-Contoh penyediaan empat akun sementara menggunakan PowerShell 7 dan .NET 6+. Simpan token di pengelola rahasia. Setiap proses baru di bawah membuat token berbeda. Jangan menyimpan nilai AKUN di Git atau di log.
+Operator menyampaikan nilai KODE_MITRA dan KODE_PENGEMUDI secara privat hanya kepada calon mitra atau pengemudi yang sudah diperiksa. Kode berlaku untuk pendaftaran berulang sampai diputar. Ketiadaan kode atau panjang di bawah 16 karakter menutup pendaftaran peran itu. Jangan menyimpan kode, sesi, data akun atau kunci APK di Git.
 
-```powershell
-$akun = @{}
-foreach ($pasangan in 'Dina,Pelanggan','Raka,Pengemudi','Nia,Pengemudi','dapur,Mitra') {
-  $token = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-  $akun[$token] = $pasangan.Split(',')
-}
-$env:AKUN = ConvertTo-Json -InputObject $akun -Compress
-dart run bin/server.dart
-```
+Dari sumber, pasang Flutter 3.47.1 dan jalankan **flutter pub get**. Pertahankan konfigurasi lingkungan di atas dan ganti perintah terakhir dengan **dart run bin/server.dart**. Gunakan **./tool/server.ps1** untuk membuat executable Windows. Setelan HOST dan PORT bawaan adalah 127.0.0.1 dan 8080. Jalankan satu proses per direktori. Tekan Ctrl+C untuk menghentikan.
 
-Gunakan entri `$akun` dari sesi operator untuk menyerahkan token secara privat kepada pemilik akun. Setiap nama akun harus unik, tanpa informasi pribadi. Mitra **dapur** menangani menu bawaan. Server mendengarkan di 127.0.0.1 port 8080. Variabel HOST dan PORT dapat mengganti nilai tersebut. Gunakan satu proses per direktori data.
+### 2. TLS dan koneksi
 
-Pasang reverse proxy TLS di depan server. Contoh konfigurasi Caddy jika domain dan sertifikat tersedia di mesin yang sama.
+Contoh Caddyfile berikut memakai domain contoh. Ganti nama host dengan domain yang dikendalikan pengelola. Arahkan DNS ke host reverse proxy dan sediakan TLS yang dipercaya perangkat. Biarkan server Dart mendengarkan hanya pada loopback jika proxy berada di mesin yang sama.
 
 ```caddyfile
 uji.example.org {
@@ -43,21 +43,24 @@ uji.example.org {
 }
 ```
 
-Di **Akun**, masukkan alamat WSS milik pengelola, misalnya `wss://uji.example.org`, dan token masing-masing. Konfigurasi disimpan dengan flutter_secure_storage bila tersedia. Gunakan **Kembali ke latihan** untuk menghapus konfigurasi dari perangkat. Penyimpanan lokal dan server tidak disinkronkan satu sama lain.
+Izinkan HTTPS POST pada /akun dan /keluar serta peningkatan koneksi WebSocket pada /. Jangan log isi permintaan, kata sandi, header Authorization atau foto. Terapkan batas permintaan di proxy. Pembatasan bawaan menghitung 18 percobaan per alamat koneksi dalam lima menit. Jika semua permintaan datang dari satu proxy, kuotanya dibagi semua pengguna. Jangan membuka layanan ini untuk publik tanpa pengujian kapasitas dan pengamanan tambahan.
 
-## Alur dan batas operasi
+### 3. Pendaftaran dan uji
 
-- Aksi dikirim sebagai JSON melalui WebSocket dengan token pada header Authorization. Server mengirim keadaan yang boleh dilihat akun saat tersambung dan setelah aksi. Pembaruan GPS tidak mengirim ulang katalog. Bila terputus, aplikasi mencoba kembali setiap lima detik. Pengemudi harus mengaktifkan posisi lagi dan memeriksa status sebelum mengulang aksi.
-- Pesanan kuliner menunggu dapur. Perjalanan langsung mencari pengemudi. Radius penawaran 15 km dari titik jemput. Motor menangani kuliner. Pengemudi memilih sendiri jenis kendaraan. Server memeriksa kecocokan dan hanya menerima satu klaim. Pembatalan pelanggan tersedia sampai sebelum berangkat. Jika koneksi hilang saat perjalanan, sambungkan lagi dengan akun pengemudi yang sama. Belum ada pengalihan lewat operator.
-- Tarif contoh memakai jarak geodesik 50 m sampai 100 km. Motor dan kuliner mulai Rp5.000 ditambah Rp2.000/km, Mobil Rp10.000 ditambah Rp3.500/km, XL Rp14.000 ditambah Rp4.500/km. Tambahan dibulatkan ke atas per Rp1.000. Harga makanan dikali jumlah 1–20 per satu jenis menu. Estimasi jalan OSRM tidak mengubah tarif.
-- Tunai dan QRIS dicatat sebagai pilihan. QRIS memerlukan kode merchant resmi di luar aplikasi dan pengecekan penerimaan secara manual. Sistem belum membuat QR, memeriksa dana, mengurus pengembalian atau menghitung komisi.
-- Posisi GPS dikirim saat pengemudi aktif di latar depan. Pelanggan melihatnya hanya pada tahap menuju jemput dan dalam perjalanan. Pengemudi yang memenuhi syarat bisa melihat detail titik jemput, tujuan, catatan dan nama pemesan sebelum menerima. Hindari memasukkan data sensitif. Tidak ada push notification saat aplikasi ditutup.
-- Server menyimpan pesanan, percakapan, koordinat pesanan dan foto menu di data.json tanpa enkripsi aplikasi atau penghapusan otomatis. Posisi langsung pengemudi ada di memori. Batasi akses direktori, cadangkan sebelum perubahan, dan hapus data uji setelah sesi. Satu berkas JSON dan siaran riwayat penuh ditujukan untuk kelompok kecil. Jangan jalankan beberapa replika.
-- Pencarian mengirim kata kunci ke [Photon](https://photon.komoot.io/), peta meminta ubin [OpenStreetMap](https://www.openstreetmap.org/copyright), dan permintaan arah mengirim koordinat ke [OSRM](https://project-osrm.org/). Server publik dapat membatasi akses. Ganti dengan layanan sendiri atau kontrak yang sesuai sebelum penggunaan skala besar. Tinjau [kebijakan ubin](https://operations.osmfoundation.org/policies/tiles/). Garis abu-abu menunjukkan jarak lurus jika rute belum tersedia.
-- Sebelum operasi komersial, siapkan identitas terverifikasi, audit privasi, moderasi foto, pembatasan permintaan, prosedur keselamatan, penanganan sengketa, basis data transaksional, pemantauan dan pengujian beban. Belum ada jaminan biaya infrastruktur nol.
+- Masukkan alamat seperti https://uji.example.org pada setiap perangkat. Untuk menentukan alamat awal saat kompilasi, gunakan flutter build apk --release --dart-define=SERVER=https://uji.example.org.
+- Pilih **Buat akun baru**. Gunakan tiga email berbeda. Pelanggan mendaftar langsung. Mitra memasukkan undangan toko. Pengemudi memasukkan undangan pengemudi, kelas kendaraan dan pelat. Saat login berikutnya, server menentukan peran berdasarkan akun.
+- Mitra menambahkan menu dengan lokasi yang benar. Katalog server baru kosong. Pengemudi memilih Motor untuk kuliner. Nyalakan GPS dan aktifkan ketersediaan. Gunakan titik jemput atau dapur dalam 15 km dari pengemudi.
+- Pesan dari akun pelanggan. Uji penerimaan dan penyelesaian seperti pada simulasi. Posisi dibagikan saat aplikasi pengemudi aktif di latar depan. Setelah koneksi terputus, periksa posisi dan aktifkan kembali. Server menyaring kendaraan dan kepemilikan pesanan pada setiap aksi.
+- **Akun → Keluar dari akun** menghapus sesi perangkat dan meminta pencabutan di server. Bila server tidak terjangkau, token lama dapat tetap valid hingga kedaluwarsa. Login kembali setelah server dimulai ulang atau setelah 12 jam.
 
-## Build dan kompatibilitas
+## Data dan batas operasi
 
-Gunakan `flutter run` untuk pengembangan. Build Android rilis memakai `flutter build apk --release`. Gradle mencari keystore pribadi di `~/.ngojek/rilis.jks` dengan alias ngojek serta berkas pass terpisah di folder yang sama. Tanpa keystore, hasil CI belum ditandatangani. Jangan bagikan atau memasukkan kunci ke repositori. Pembaruan harus ditandatangani dengan kunci yang sama dan memakai versionCode lebih besar.
+Kata sandi diproses dengan PBKDF2-HMAC-SHA256, 600.000 iterasi serta salt acak per akun. Token disimpan di penyimpanan aman perangkat bila tersedia. Server menyimpan akun di akun.json serta pesanan, percakapan, foto dan lokasi pesanan di pesanan.json. Berkas tidak dienkripsi oleh aplikasi. Batasi akses, buat cadangan terenkripsi, uji pemulihan, dan tetapkan waktu retensi. Lokasi aktif dan token ada di memori. Direktori kerja lama 0.1 dengan konfigurasi AKUN dan data.json tidak diimpor otomatis.
 
-Jika pemasangan gagal, periksa versi Android, ABI, penyimpanan, kebijakan perangkat dan konflik tanda tangan. Jangan menghapus instalasi lama sebelum menyelamatkan data. Periksa sebab melalui `adb install -r nama.apk`. APK ini bukan paket untuk iPhone. Gunakan macOS, Xcode dan `flutter build ios --release --no-codesign` untuk memeriksa kompilasi iOS. Pemasangan pada perangkat Apple memerlukan signing dan provisioning.
+Tarif contoh memakai jarak lurus 50 m hingga 100 km. Motor dan kurir Rp5.000 ditambah Rp2.000/km, Mobil Rp10.000 ditambah Rp3.500/km, XL Rp14.000 ditambah Rp4.500/km. Tambahan dibulatkan ke atas per Rp1.000. Satu pesanan kuliner berisi 1–20 porsi satu menu. Pembayaran tunai dan QRIS dikonfirmasi manual. Merchant harus menyediakan QRIS resmi sendiri. Belum ada penyelesaian otomatis, pengembalian dana, atau perhitungan komisi.
+
+Pengemudi yang memenuhi syarat dapat melihat detail penjemputan dan tujuan sebelum menerima. Pelanggan boleh membatalkan hingga sebelum berangkat. Bila pengemudi putus di tengah perjalanan, masuk kembali dengan akun yang sama. Belum ada pemindahan pesanan oleh operator, verifikasi email, pemulihan sandi mandiri, pemeriksaan identitas otomatis, push latar belakang, redundansi server atau SLA.
+
+Pencarian memakai [Photon](https://photon.komoot.io/), rute memakai [OSRM](https://project-osrm.org/), dan peta memakai [OpenStreetMap](https://www.openstreetmap.org/copyright). Pihak ketiga menerima kata kunci atau koordinat. Garis abu-abu adalah garis lurus. Periksa [kebijakan ubin](https://operations.osmfoundation.org/policies/tiles/) dan gunakan infrastruktur sesuai kapasitas sebelum peluncuran.
+
+Build Android lokal memakai ~/.ngojek/rilis.jks dan berkas pass privat dengan alias ngojek. Tanpa kunci, APK hasil build belum ditandatangani. Gunakan kunci yang sama untuk pembaruan, simpan cadangan terpisah. iOS perlu Xcode, provisioning, sertifikat dan pengujian iPhone.
