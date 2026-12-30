@@ -72,6 +72,7 @@ void main() {
       void siap(String id) =>
           layanan.proses(id, 'Mitra', {'aksi': 'lanjut', 'id': 1, 'status': 0});
       expect(() => siap('dapur'), throwsFormatException);
+      layanan.proses('Warung', 'Mitra', {'aksi': 'siapkan', 'id': 1});
       siap('Warung');
       ambil();
       void chat(String id) => layanan.proses(id, 'Pelanggan', {

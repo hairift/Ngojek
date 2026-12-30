@@ -50,6 +50,7 @@ class Layanan {
   final File? berkas;
   final Map<String, List> posisi = {};
   final kendaraan = <String, int>{};
+  final arah = <String, double>{};
   bool cocok(String id, Data p) =>
       posisi[id] != null &&
       kendaraan[id] == (p['tipe'] == 3 ? 0 : p['tipe']) &&
@@ -92,6 +93,24 @@ class Layanan {
         .toList();
     return {
       'menu': menu,
+      'dekat': {
+        for (final p in hasil)
+          if (p['status'] == 1 && p['user'] == id)
+            p['id'].toString(): posisi.keys
+                .where(
+                  (k) =>
+                      cocok(k, p) &&
+                      !daftar.any((q) => q['driver'] == k && q['status'] < 4),
+                )
+                .length,
+      },
+      'arah': {
+        for (final p in hasil)
+          if (p['user'] == id &&
+              (p['status'] == 2 || p['status'] == 3) &&
+              posisi.containsKey(p['driver']))
+            p['driver']: arah[p['driver']] ?? 0.0,
+      },
       'pesanan': hasil,
       'posisi': {
         for (final p in hasil)
@@ -101,6 +120,7 @@ class Layanan {
             p['driver']: posisi[p['driver']],
       },
       'online': posisi.containsKey(id),
+      'kendaraan': kendaraan[id],
       'peran': peran,
       'id': id,
     };
@@ -119,7 +139,10 @@ class Layanan {
           } else {
             final int tipe = a['kendaraan'] ?? 0;
             wajib(tipe >= 0 && tipe <= 2);
+            final sudut = (a['arah'] as num?)?.toDouble() ?? 0.0;
+            wajib(sudut.isFinite);
             posisi[id] = titik(a['titik']);
+            arah[id] = sudut % 360;
             kendaraan[id] = tipe;
           }
           return;
@@ -199,8 +222,32 @@ class Layanan {
         default:
           final p = daftar.firstWhere((p) => p['id'] == a['id']);
           final int s = p['status'];
-          wajib(s < 4, 'Pesanan sudah ditutup');
+          wajib(s < 4 || (s == 4 && aksi == 'terima'), 'Pesanan sudah ditutup');
           switch (aksi) {
+            case 'terima':
+              wajib(
+                peran == 'Pelanggan' &&
+                    p['user'] == id &&
+                    s == 4 &&
+                    p['diterima'] == null,
+              );
+              p['diterima'] = DateTime.now().toUtc().toIso8601String();
+            case 'siapkan':
+              wajib(
+                peran == 'Mitra' &&
+                    p['mitra'] == id &&
+                    s == 0 &&
+                    p['disiapkan'] != true,
+              );
+              p['disiapkan'] = true;
+            case 'tiba':
+              wajib(
+                peran == 'Pengemudi' &&
+                    p['driver'] == id &&
+                    s == 2 &&
+                    p['tiba'] != true,
+              );
+              p['tiba'] = true;
             case 'batal':
               wajib(
                 (p['user'] == id && s <= 2) || (p['mitra'] == id && s == 0),
@@ -214,7 +261,11 @@ class Layanan {
             case 'lanjut':
               wajib(s == a['status'], 'Status sudah berubah');
               if (s == 0) {
-                wajib(peran == 'Mitra' && p['mitra'] == id);
+                wajib(
+                  peran == 'Mitra' &&
+                      p['mitra'] == id &&
+                      p['disiapkan'] == true,
+                );
               } else if (s == 1) {
                 wajib(
                   peran == 'Pengemudi' &&
@@ -225,7 +276,11 @@ class Layanan {
                 );
                 p['driver'] = id;
               } else {
-                wajib(peran == 'Pengemudi' && p['driver'] == id);
+                wajib(
+                  peran == 'Pengemudi' &&
+                      p['driver'] == id &&
+                      (s != 2 || p['tiba'] == true),
+                );
               }
               p['status'] = s + 1;
             default:

@@ -1,4 +1,4 @@
-name: Android
+name: Android dan iOS
 on:
   workflow_dispatch:
   push:
@@ -10,8 +10,8 @@ jobs:
   periksa:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -21,21 +21,23 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: android-unsigned
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 2
       - run: dart analyze
       - run: dart test/alur.dart
+      - run: dart test/lintas_akun.dart
       - run: flutter test
 
   ios:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.1'
           cache: true
       - run: flutter build ios --release --no-codesign
+

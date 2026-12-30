@@ -7,10 +7,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:path_provider/path_provider.dart';
+
+import 'saluran.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'layanan.dart';
+part 'masuk.dart';
 
 const biru = Color(0xff1646ed),
     tinta = Color(0xff102441),
@@ -61,7 +64,7 @@ Widget tombol(String s, VoidCallback? aksi) => SizedBox(
 );
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final folder = await getApplicationSupportDirectory();
+
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -97,261 +100,182 @@ void main() async {
           ),
         ),
       ),
-      home: Rumah(Layanan(File('${folder.path}/data.json'))),
+      home: const Pintu(),
     ),
   );
 }
 
 class Rumah extends StatefulWidget {
-  final Layanan lokal;
-  const Rumah(this.lokal, {super.key});
+  final Saluran klien;
+  final VoidCallback keluar;
+  final bool latihan;
+  const Rumah(this.klien, this.keluar, {super.key, this.latihan = false});
   @override
   State<Rumah> createState() => _RumahState();
 }
 
 class _RumahState extends State<Rumah> {
-  int tab = 0, kendaraan = 0;
-  String peran = 'Pelanggan', id = 'Dina', alamat = '', token = '';
-  final penyimpanan = const FlutterSecureStorage();
-  WebSocket? ws;
-  Timer? ulang;
-  StreamSubscription<Position>? gps;
-  late Data data;
-  bool tersambung = false;
-  bool get latihan => alamat.isEmpty;
+  Saluran get klien => widget.klien;
+  String get peran => klien.peran;
+  String get id => klien.id;
+  String get panggilan => klien.akun['nama'];
+  bool get latihan => widget.latihan;
+  Data get data => klien.data;
   List get menu => data['menu'];
   List get daftar => data['pesanan'];
-  final url = TextEditingController(),
-      kunci = TextEditingController(),
-      nama = TextEditingController(),
+  int tab = 0, kendaraan = 0;
+  late final StreamSubscription<Data> langganan;
+  StreamSubscription<Position>? gps;
+  final nama = TextEditingController(),
       harga = TextEditingController(),
       toko = TextEditingController(text: 'Dapur Dago');
   String foto = 'nasi';
   List lokasi = tempat[0];
+  String? terakhir;
+  int jumlahMenu = 0;
   @override
   void initState() {
     super.initState();
-    data = widget.lokal.lihat(id, peran);
-    pulihkan();
-  }
-
-  Future<void> pulihkan() async {
-    try {
-      final s = await penyimpanan.read(key: 'server');
-      if (s != null && mounted) {
-        final a = jsonDecode(s);
-        url.text = a[0];
-        kunci.text = a[1];
-        hubungkan();
-      }
-    } catch (_) {
-      info('Tidak dapat membaca pengaturan server');
+    kendaraan = klien.akun['kendaraan'] ?? data['kendaraan'] ?? 0;
+    if (peran == 'Pelanggan' && daftar.any((p) => p['status'] < 4)) {
+      tab = 1;
     }
-  }
-
-  void hubungkan({bool otomatis = false}) async {
-    ulang?.cancel();
-    gps?.cancel();
-    final lama = ws;
-    ws = null;
-    lama?.close();
-    if (!otomatis) {
-      alamat = url.text.trim();
-      token = kunci.text.trim();
+    if (peran == 'Mitra' && daftar.any((p) => p['status'] == 0)) {
+      tab = 1;
     }
-    setState(() {
-      tersambung = false;
-      tab = 3;
-      data = {'menu': [], 'pesanan': [], 'online': false};
-    });
-    if (latihan) {
-      ganti('Pelanggan');
-      return;
-    }
-    final tujuan = alamat, rahasia = token;
-    void putus() {
-      if (!mounted || tujuan != alamat || rahasia != token) return;
-      gps?.cancel();
-      setState(() {
-        tersambung = false;
-      });
-      ulang = Timer(
-        const Duration(seconds: 5),
-        () => hubungkan(otomatis: true),
-      );
-    }
-
-    try {
-      final kanal = await WebSocket.connect(
-        tujuan,
-        headers: {'authorization': rahasia},
-      ).timeout(const Duration(seconds: 10));
-      if (!mounted || tujuan != alamat || rahasia != token) {
-        kanal.close();
+    jumlahMenu = menu.length;
+    langganan = klien.perubahan.listen((d) {
+      if (!mounted) return;
+      if (d['galat'] != null) {
+        info(d['galat']);
         return;
       }
-      ws = kanal;
-      kanal.pingInterval = const Duration(seconds: 20);
-      kanal.listen(
-        (s) {
-          if (ws != kanal || !mounted) return;
-          final d = jsonDecode(s);
-          if (d['galat'] != null) {
-            info(d['galat']);
-            return;
+      if (d['putus'] == true) {
+        gps?.cancel();
+      }
+      if (menu.length > jumlahMenu &&
+          menu.last['mitra'] == id &&
+          menu.last['nama'] == nama.text) {
+        nama.clear();
+        harga.clear();
+        foto = 'nasi';
+        info('Menu berhasil diterbitkan');
+      }
+      jumlahMenu = menu.length;
+      if (daftar.isNotEmpty) {
+        final p = daftar.first;
+        final k = '${p["id"]}/${p["status"]}';
+        if (k != terakhir) {
+          terakhir = k;
+          if (p['status'] < 4 && peran != 'Pengemudi') {
+            tab = 1;
           }
-          setState(() {
-            if (d['menu'] == null) {
-              d['menu'] = data['menu'];
-            }
-            data = d;
-            peran = d['peran'];
-            id = d['id'];
-            if (!tersambung) {
-              tab = peran == 'Pelanggan'
-                  ? 0
-                  : peran == 'Mitra'
-                  ? 2
-                  : 1;
-            }
-            tersambung = true;
-          });
-        },
-        onError: (_) {},
-        onDone: () {
-          if (ws == kanal) putus();
-        },
-      );
-    } catch (_) {
-      putus();
-    }
-  }
-
-  void ganti(String p) {
-    setState(() {
-      peran = p;
-      id = {'Pelanggan': 'Dina', 'Pengemudi': 'Raka', 'Mitra': 'dapur'}[p]!;
-      data = widget.lokal.lihat(id, p);
-      tab = p == 'Mitra'
-          ? 2
-          : p == 'Pengemudi'
-          ? 1
-          : 0;
+          info('#${p["id"]} • ${tahap[p["status"]]}');
+        }
+      }
+      setState(() {});
     });
   }
 
   bool kirim(Data a) {
     try {
-      if (latihan) {
-        widget.lokal.proses(id, peran, a);
-        setState(() {
-          data = widget.lokal.lihat(id, peran);
-        });
-      } else {
-        wajib(tersambung, 'Belum terhubung');
-        ws!.add(jsonEncode(a));
-      }
+      klien.kirim(a);
       return true;
-    } catch (e) {
-      info(e is FormatException ? e.message : 'Periksa isian dan koneksi');
+    } on FormatException catch (e) {
+      info(e.message);
       return false;
     }
   }
 
   @override
   void dispose() {
-    ulang?.cancel();
     gps?.cancel();
-    ws?.close();
-    for (final c in [url, kunci, nama, harga, toko]) {
+    langganan.cancel();
+    for (final c in [nama, harga, toko]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  void buka(int i) {
-    setState(() => tab = i);
-  }
-
+  void buka(int i) => setState(() => tab = i);
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: ListView(
-        key: ValueKey('$tab$id'),
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-        children: [
-          Row(
-            children: [
-              gambar('logo', 43),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: tebal('Ngojek', 25),
+  Widget build(BuildContext context) {
+    final utama = switch (peran) {
+      'Pengemudi' => 'Bursa',
+      'Mitra' => 'Dapur',
+      _ => 'Beranda',
+    };
+    final ikon = switch (peran) {
+      'Pengemudi' => Icons.two_wheeler,
+      'Mitra' => Icons.storefront_rounded,
+      _ => Icons.home_rounded,
+    };
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          key: ValueKey('$tab$id'),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Row(
+              children: [
+                gambar('logo', 40),
+                Expanded(child: tebal('Ngojek', 23)),
+                ActionChip(
+                  avatar: Icon(
+                    Icons.circle,
+                    size: 11,
+                    color: klien.aktif ? Colors.green : Colors.orange,
                   ),
+                  label: Text(peran),
+                  side: BorderSide.none,
+                  backgroundColor: pucat,
+                  onPressed: () => buka(2),
                 ),
+              ],
+            ),
+            ruang(),
+            if (!klien.aktif && !latihan) ...[
+              Text(
+                klien.kedaluwarsa
+                    ? 'Sesi berakhir. Keluar dan masuk kembali.'
+                    : 'Menghubungkan ke server…',
               ),
-
-              ActionChip(
-                avatar: Icon(
-                  latihan ? Icons.school_outlined : Icons.circle,
-                  size: 16,
-                  color: latihan
-                      ? biru
-                      : tersambung
-                      ? Colors.green
-                      : Colors.orange,
-                ),
-                label: Text(
-                  latihan
-                      ? 'Latihan'
-                      : tersambung
-                      ? peran
-                      : 'Menyambung',
-                ),
-                side: BorderSide.none,
-                backgroundColor: pucat,
-                onPressed: () => buka(3),
-              ),
+              ruang(),
             ],
+            ...switch (tab) {
+              0 =>
+                peran == 'Pengemudi'
+                    ? aktivitas()
+                    : peran == 'Mitra'
+                    ? mitra()
+                    : beranda(),
+              1 => aktivitas(),
+              _ => akun(),
+            },
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: buka,
+        backgroundColor: Colors.white,
+        indicatorColor: pucat,
+        height: 68,
+        destinations: [
+          NavigationDestination(icon: Icon(ikon), label: utama),
+          NavigationDestination(
+            icon: const Icon(Icons.receipt_long_rounded),
+            label: peran == 'Pengemudi' ? 'Riwayat' : 'Pesanan',
           ),
-          ruang(20),
-          ...switch (tab) {
-            0 => beranda(),
-            1 => aktivitas(),
-            2 => mitra(),
-            _ => akun(),
-          },
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            label: 'Akun',
+          ),
         ],
       ),
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: tab,
-      onDestinationSelected: buka,
-      backgroundColor: Colors.white,
-      indicatorColor: pucat,
-      height: 72,
-      destinations: [
-        for (final e in [
-          (Icons.home_rounded, 'Beranda'),
-          (Icons.receipt_long_rounded, 'Pesanan'),
-          (Icons.storefront_rounded, 'Mitra'),
-          (Icons.person_rounded, 'Akun'),
-        ])
-          NavigationDestination(
-            icon: Icon(
-              e.$1,
-              color:
-                  tab == ['Beranda', 'Pesanan', 'Mitra', 'Akun'].indexOf(e.$2)
-                  ? biru
-                  : redup,
-            ),
-            label: e.$2,
-          ),
-      ],
-    ),
-  );
+    );
+  }
+
   List<Widget> beranda() => [
     kotak(
       Column(
@@ -363,7 +287,7 @@ class _RumahState extends State<Rumah> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    tebal('Halo, $id!', 16, const Color(0xffd1e3ff)),
+                    tebal('Halo, $panggilan!', 16, const Color(0xffd1e3ff)),
                     ruang(6),
                     tebal('Mau ke mana\nhari ini?', 27, Colors.white),
                   ],
@@ -517,14 +441,7 @@ class _RumahState extends State<Rumah> {
   }
 
   void pesanBaru(int i, {Data? m, List? tujuan}) async {
-    if (peran != 'Pelanggan') {
-      if (latihan) {
-        ganti('Pelanggan');
-      } else {
-        info('Gunakan akun pelanggan');
-        return;
-      }
-    }
+    if (peran != 'Pelanggan') return;
     final a = await Navigator.push<Data>(
       context,
       MaterialPageRoute(builder: (_) => Pesan(i, m, tujuan)),
@@ -534,11 +451,23 @@ class _RumahState extends State<Rumah> {
     }
   }
 
+  List get terlihat => peran == 'Pengemudi'
+      ? daftar
+            .where((p) => tab == 0 ? p['status'] < 4 : p['status'] >= 4)
+            .toList()
+      : daftar;
   List<Widget> aktivitas() => [
-    tebal(peran == 'Pengemudi' ? 'Bursa perjalanan' : 'Pesanan', 26),
+    tebal(
+      peran == 'Pengemudi'
+          ? (tab == 0 ? 'Bursa perjalanan' : 'Riwayat perjalanan')
+          : peran == 'Mitra'
+          ? 'Pesanan dapur'
+          : 'Pesanan',
+      24,
+    ),
     ruang(),
-    if (latihan) ...[pilihPeran(), ruang()],
-    if (peran == 'Pengemudi') ...[
+
+    if (peran == 'Pengemudi' && tab == 0) ...[
       Wrap(
         spacing: 8,
         children: [
@@ -547,7 +476,7 @@ class _RumahState extends State<Rumah> {
               label: Text(jenis[i]),
               selected: kendaraan == i,
               showCheckmark: false,
-              onSelected: data['online']
+              onSelected: !latihan || data['online']
                   ? null
                   : (_) => setState(() => kendaraan = i),
             ),
@@ -555,7 +484,9 @@ class _RumahState extends State<Rumah> {
       ),
       Text(
         data['online']
-            ? 'Nonaktifkan untuk mengganti kendaraan.'
+            ? latihan
+                  ? 'Nonaktifkan untuk mengganti kendaraan.'
+                  : 'Kendaraan sesuai profil pendaftaran.'
             : 'Motor juga menerima pesanan kuliner.',
       ),
       ruang(8),
@@ -574,7 +505,7 @@ class _RumahState extends State<Rumah> {
       ),
       ruang(),
     ],
-    if (daftar.isEmpty)
+    if (terlihat.isEmpty)
       kotak(
         Column(
           children: [
@@ -590,7 +521,7 @@ class _RumahState extends State<Rumah> {
           ],
         ),
       ),
-    for (final p in daftar) ...[kartu(p), ruang()],
+    for (final p in terlihat) ...[kartu(p), ruang()],
   ];
   void aktif(bool nilai) async {
     await gps?.cancel();
@@ -610,6 +541,7 @@ class _RumahState extends State<Rumah> {
               'aksi': 'posisi',
               'kendaraan': kendaraan,
               'titik': ['Pengemudi', p.latitude, p.longitude],
+              'arah': p.heading.isFinite ? p.heading : 0,
             }),
             onError: (_) => info('GPS terputus'),
           );
@@ -638,34 +570,62 @@ class _RumahState extends State<Rumah> {
           ),
           ruang(12),
           tebal(tahap[s], 16, s == 5 ? Colors.red : biru),
+          if (s == 1 && peran == 'Pelanggan')
+            Text(
+              '${data["dekat"]?[p["id"].toString()] ?? 0} pengemudi tersedia dalam 15 km',
+            ),
           ruang(12),
           if (s < 4) ...[
             Peta(
               p['asal'],
               p['tujuan'],
               pengemudi: data['posisi'][p['driver']],
+              sudut: data['arah']?[p['driver']] ?? 0.0,
               tinggi: 185,
             ),
             ruang(12),
           ],
           Text('${p["asal"][0]}  →  ${p["tujuan"][0]}'),
           if (p['catatan'] != '') Text('Catatan • ${p["catatan"]}'),
-          if (p['driver'] != null) Text('Pengemudi • ${p["driver"]}'),
-          if (s < 4 && latihan) ...[
-            ruang(10),
+          if (peran != 'Pelanggan')
+            Text('Pelanggan • ${p["pelanggan"] ?? p["user"]}'),
+          if (p['driver'] != null)
             Text(
-              [
-                'Pilih Mitra untuk menyiapkan makanan.',
-                'Pilih Pengemudi, pilih kendaraan yang sesuai, lalu aktifkan sakelar.',
-                'Pengemudi dapat memulai perjalanan.',
-                'Pengemudi menyelesaikan pesanan setelah pembayaran.',
-              ][s],
-              style: const TextStyle(color: redup),
+              'Pengemudi • ${p["pengemudi"] ?? p["driver"]}   ${p["plat"] ?? ""}',
+            ),
+          if (s == 0 && peran == 'Mitra' && p['disiapkan'] != true) ...[
+            ruang(),
+            tombol(
+              'Terima dan siapkan',
+              () => kirim({'aksi': 'siapkan', 'id': p['id']}),
+            ),
+          ],
+          if (p['disiapkan'] == true && s == 0)
+            tebal('Sedang disiapkan', 16, biru),
+          if (s == 2 && p['tiba'] != true && peran == 'Pengemudi') ...[
+            ruang(),
+            tombol(
+              'Saya sudah tiba',
+              () => kirim({'aksi': 'tiba', 'id': p['id']}),
+            ),
+          ],
+          if (s == 2 && p['tiba'] == true)
+            tebal('Pengemudi sudah tiba', 16, biru),
+          if (s == 4 && p['diterima'] != null) ...[
+            ruang(),
+            tebal('Dikonfirmasi pelanggan', 16, Colors.teal),
+          ],
+          if (s == 4 && peran == 'Pelanggan' && p['diterima'] == null) ...[
+            ruang(),
+            tombol(
+              p['tipe'] == 3 ? 'Makanan sudah diterima' : 'Saya sudah sampai',
+              () => kirim({'aksi': 'terima', 'id': p['id']}),
             ),
           ],
           if (chat) ...[
             ruang(),
-            for (final c in p['chat']) Text('${c["dari"]} • ${c["teks"]}'),
+            for (final c in p['chat'])
+              Text('${c["dari"] == id ? "Saya" : "Rekan"} • ${c["teks"]}'),
             TextField(
               key: ValueKey(p['chat'].length),
               decoration: const InputDecoration(
@@ -676,7 +636,9 @@ class _RumahState extends State<Rumah> {
                   kirim({'aksi': 'chat', 'id': p['id'], 'teks': t}),
             ),
           ],
-          if (boleh) ...[
+          if (boleh &&
+              (s != 0 || p['disiapkan'] == true) &&
+              (s != 2 || p['tiba'] == true)) ...[
             ruang(),
             tombol(
               [
@@ -698,43 +660,10 @@ class _RumahState extends State<Rumah> {
     );
   }
 
-  Widget pilihPeran() => Wrap(
-    spacing: 6,
-    children: [
-      for (final p in ['Pelanggan', 'Pengemudi', 'Mitra'])
-        ChoiceChip(
-          showCheckmark: false,
-          label: Text(p),
-          selected: peran == p,
-          onSelected: (_) {
-            ganti(p);
-            buka(1);
-          },
-        ),
-    ],
-  );
   List<Widget> mitra() => [
-    tebal('Mitra kuliner', 26),
+    tebal('Dapur $panggilan', 24),
     ruang(),
-    if (peran != 'Mitra')
-      kotak(
-        Column(
-          children: [
-            gambar('sate', 165),
-            tebal('Buka dapurmu'),
-            ruang(),
-            const Text(
-              'Pasang foto, tentukan harga, dan terima pesanan dari pelanggan.',
-            ),
-            ruang(),
-            if (latihan)
-              tombol('Coba sebagai mitra', () => ganti('Mitra'))
-            else
-              const Text('Masuk dengan akun mitra di tab Akun.'),
-          ],
-        ),
-      )
-    else ...[
+    ...[
       tombol('Lihat pesanan masuk', () => buka(1)),
       ruang(),
       kotak(
@@ -792,22 +721,14 @@ class _RumahState extends State<Rumah> {
               },
             ),
             tombol('Terbitkan menu', () {
-              if (kirim({
+              kirim({
                 'aksi': 'menu',
                 'nama': nama.text,
                 'toko': toko.text,
                 'harga': int.tryParse(harga.text) ?? 0,
                 'foto': foto,
                 'asal': lokasi,
-              })) {
-                if (!latihan) {
-                  info('Periksa daftar menu untuk memastikan penerbitan.');
-                  return;
-                }
-                nama.clear();
-                harga.clear();
-                setState(() => foto = 'nasi');
-              }
+              });
             }),
           ],
         ),
@@ -825,93 +746,45 @@ class _RumahState extends State<Rumah> {
     ],
   ];
   List<Widget> akun() => [
-    tebal('Akun & koneksi', 26),
+    tebal('Akun saya', 26),
     ruang(),
     kotak(
       Column(
         children: [
-          gambar('singa', 110),
-          tebal('$id • $peran'),
+          gambar(
+            peran == 'Mitra'
+                ? 'sate'
+                : peran == 'Pengemudi'
+                ? ['motor', 'mobil', 'xl'][kendaraan]
+                : 'singa',
+            120,
+          ),
+          tebal(panggilan, 23),
+          ruang(8),
+          Text(peran),
+          if (klien.akun['plat'] != null)
+            Text('${jenis[kendaraan]} • ${klien.akun["plat"]}'),
           ruang(),
-          if (latihan) ...[
-            const Text(
-              'Mode latihan di satu HP. Ganti peran untuk mencoba seluruh alur tanpa memesan kendaraan sungguhan.',
+          Text(
+            latihan
+                ? 'Simulasi lokal • 3 koneksi'
+                : Uri.parse(klien.alamat).host,
+          ),
+          ruang(),
+          tombol(
+            latihan ? 'Akhiri simulasi' : 'Keluar dari akun',
+            widget.keluar,
+          ),
+          TextButton(
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'Ngojek',
+              applicationVersion: '0.2.0',
+              applicationLegalese: '© Muhammad Arif Triyana',
             ),
-            ruang(),
-            pilihPeran(),
-          ] else
-            Text(
-              tersambung
-                  ? 'Terhubung ke server'
-                  : 'Periksa alamat server dan token. Mencoba lagi…',
-            ),
+            child: const Text('Lisensi perangkat lunak'),
+          ),
         ],
-      ),
-    ),
-    ruang(),
-    kotak(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          tebal('Server bersama'),
-          ruang(),
-          const Text(
-            'Gunakan alamat dan token dari pengelola. Setiap perangkat memakai akun berbeda.',
-          ),
-          ruang(),
-          TextField(
-            controller: url,
-            decoration: const InputDecoration(labelText: 'wss://alamat-server'),
-          ),
-          ruang(10),
-          TextField(
-            controller: kunci,
-            obscureText: true,
-            decoration: const InputDecoration(labelText: 'Token akses'),
-          ),
-          ruang(),
-          tombol('Hubungkan', () async {
-            final u = Uri.tryParse(url.text.trim());
-            if (u == null ||
-                u.host.isEmpty ||
-                u.scheme != 'wss' ||
-                kunci.text.trim().length < 24) {
-              info('Isi alamat wss:// dan token yang valid');
-              return;
-            }
-            try {
-              await penyimpanan.write(
-                key: 'server',
-                value: jsonEncode([url.text.trim(), kunci.text.trim()]),
-              );
-            } catch (_) {
-              info('Koneksi tidak disimpan');
-            }
-            hubungkan();
-          }),
-          if (!latihan)
-            TextButton(
-              onPressed: () async {
-                await penyimpanan.delete(key: 'server');
-                url.clear();
-                kunci.clear();
-                hubungkan();
-              },
-              child: const Text('Kembali ke latihan'),
-            ),
-        ],
-      ),
-    ),
-    ruang(),
-    Center(
-      child: TextButton(
-        onPressed: () => showLicensePage(
-          context: context,
-          applicationName: 'Ngojek',
-          applicationVersion: '0.1.0',
-          applicationLegalese: '© Muhammad Arif Triyana',
-        ),
-        child: const Text('Lisensi perangkat lunak'),
       ),
     ),
   ];
@@ -1081,6 +954,7 @@ class _CariState extends State<Cari> {
 class Peta extends StatelessWidget {
   final List asal;
   final List? tujuan, pengemudi;
+  final double sudut;
   final List<LatLng> jalur;
   final double tinggi;
   final ValueChanged<LatLng>? pilih;
@@ -1089,6 +963,7 @@ class Peta extends StatelessWidget {
     this.tujuan, {
     super.key,
     this.pengemudi,
+    this.sudut = 0.0,
     this.tinggi = 230,
     this.pilih,
     this.jalur = const [],
@@ -1152,15 +1027,24 @@ class Peta extends StatelessWidget {
                           Colors.deepOrange,
                           Colors.teal,
                         ][i],
-                        child: Icon(
-                          [
-                            Icons.trip_origin,
-                            Icons.place,
-                            Icons.two_wheeler,
-                          ][i],
-                          color: Colors.white,
-                          size: 21,
-                        ),
+                        child: i == 2
+                            ? Transform.rotate(
+                                angle: sudut * 0.01745329252,
+                                child: const Icon(
+                                  Icons.navigation,
+                                  color: Colors.white,
+                                  size: 21,
+                                ),
+                              )
+                            : Icon(
+                                [
+                                  Icons.trip_origin,
+                                  Icons.place,
+                                  Icons.two_wheeler,
+                                ][i],
+                                color: Colors.white,
+                                size: 21,
+                              ),
                       ),
                     ),
                   ),

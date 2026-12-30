@@ -65,6 +65,7 @@ Future<void> main() async {
   tolak(
     () => l.proses(id == 'a' ? 'b' : 'a', 'Pengemudi', {...ambil, 'status': 2}),
   );
+  l.proses(id, 'Pengemudi', {'aksi': 'tiba', 'id': 1});
   for (final i in [2, 3]) {
     l.proses(id, 'Pengemudi', {...ambil, 'status': i});
   }
