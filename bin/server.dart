@@ -3,6 +3,17 @@ import 'dart:convert';
 
 import 'package:ngojek/layanan.dart';
 
+// Saring di batas jaringan agar isi chat tidak pernah dikirim ke perangkat toko.
+Data tampilan(Layanan layanan, String id, String peran) {
+  final hasil = layanan.lihat(id, peran);
+  if (peran == 'Mitra') {
+    hasil['pesanan'] = [
+      for (final p in hasil['pesanan']) {...p, 'chat': []},
+    ];
+  }
+  return hasil;
+}
+
 Future<HttpServer> jalankan(
   Layanan layanan,
   Data akun,
@@ -13,7 +24,7 @@ Future<HttpServer> jalankan(
   final klien = <WebSocket, List>{};
   void siarkan({bool gps = false}) {
     for (final e in klien.entries) {
-      final hasil = layanan.lihat(e.value[0], e.value[1]);
+      final hasil = tampilan(layanan, e.value[0], e.value[1]);
       if (gps) {
         hasil.remove('menu');
       }

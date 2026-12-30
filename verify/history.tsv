@@ -18,3 +18,34 @@ ts	id	event	commit	hash	note	result
 2026-12-30T07:04:12Z	alur-precondition	run	a4d0d0e	8b6289e60051ee8b	exit 0, 3.1 s	holds
 2026-12-30T07:04:16Z	alur-state	run	a4d0d0e	8b6289e60051ee8b	exit 0, 2.7 s	holds
 2026-12-30T07:04:19Z	alur-transition	run	a4d0d0e	8b6289e60051ee8b	exit 0, 2.2 s	holds
+2026-12-30T07:10:05Z	alur-invariant	run	e5f4c16	111c410440bb9894	exit 0, 2.2 s	holds
+2026-12-30T07:10:08Z	alur-invariant	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:10:09Z	alur-liveness	run	e5f4c16	111c410440bb9894	exit 0, 1.7 s	holds
+2026-12-30T07:10:11Z	alur-liveness	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:10:12Z	alur-postcondition	run	e5f4c16	111c410440bb9894	exit 0, 1.7 s	holds
+2026-12-30T07:10:14Z	alur-postcondition	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:10:14Z	alur-precondition	run	e5f4c16	111c410440bb9894	exit 0, 1.8 s	holds
+2026-12-30T07:10:16Z	alur-precondition	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:10:17Z	alur-state	run	e5f4c16	111c410440bb9894	exit 0, 1.8 s	holds
+2026-12-30T07:10:19Z	alur-state	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:10:20Z	alur-transition	run	e5f4c16	111c410440bb9894	exit 0, 2 s	holds
+2026-12-30T07:10:22Z	alur-transition	sync	e5f4c16	111c410440bb9894	Reviewed dispatch, GPS filtering, server roster and menu types. Exclusive ownership and lifecycle unchanged, socket regression passes.	holds
+2026-12-30T07:16:08Z	waived-android-app-src-main-kotlin-id-ngojek-ngojek-mainactivity-kt	waive	e5f4c16		Flutter-generated platform bootstrap without application order rules	waived
+2026-12-30T07:16:10Z	waived-ios-runner-appdelegate-swift	waive	e5f4c16		Flutter-generated platform bootstrap without application order rules	waived
+2026-12-30T07:16:12Z	waived-ios-runner-runner-bridging-header-h	waive	e5f4c16		Flutter-generated platform bootstrap without application order rules	waived
+2026-12-30T07:16:14Z	waived-ios-runner-scenedelegate-swift	waive	e5f4c16		Flutter-generated platform bootstrap without application order rules	waived
+2026-12-30T07:16:16Z	waived-ios-runnertests-runnertests-swift	waive	e5f4c16		Flutter-generated platform bootstrap without application order rules	waived
+2026-12-30T07:16:18Z	layar	add	e5f4c16	42a7564400689849	Home and merchant entry render at 320 390 430	unchecked
+2026-12-30T07:16:20Z	layar	run	e5f4c16	42a7564400689849	exit 0, 44.7 s	holds
+2026-12-30T07:19:40Z	alur-invariant	run	e5f4c16	6e68b80d2280cce0	exit 0, 4.6 s	holds
+2026-12-30T07:19:45Z	alur-invariant	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds
+2026-12-30T07:19:46Z	alur-liveness	run	e5f4c16	6e68b80d2280cce0	exit 0, 2.4 s	holds
+2026-12-30T07:19:49Z	alur-liveness	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds
+2026-12-30T07:19:50Z	alur-postcondition	run	e5f4c16	6e68b80d2280cce0	exit 0, 3.2 s	holds
+2026-12-30T07:19:54Z	alur-postcondition	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds
+2026-12-30T07:19:55Z	alur-precondition	run	e5f4c16	6e68b80d2280cce0	exit 0, 5.2 s	holds
+2026-12-30T07:20:02Z	alur-precondition	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds
+2026-12-30T07:20:03Z	alur-state	run	e5f4c16	6e68b80d2280cce0	exit 0, 4.1 s	holds
+2026-12-30T07:20:09Z	alur-state	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds
+2026-12-30T07:20:10Z	alur-transition	run	e5f4c16	6e68b80d2280cce0	exit 0, 4.3 s	holds
+2026-12-30T07:20:15Z	alur-transition	sync	e5f4c16	6e68b80d2280cce0	Reviewed bin/server.dart merchant chat projection. Driver, ownership and timing checks pass unchanged.	holds

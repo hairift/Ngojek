@@ -1,3 +1,5 @@
+import '../bin/server.dart' show tampilan;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ngojek/layanan.dart';
 
@@ -79,6 +81,18 @@ void main() {
       });
       expect(() => chat('Lain'), throwsFormatException);
       chat('Dina');
+      expect(
+        tampilan(layanan, 'Warung', 'Mitra')['pesanan'].single['chat'],
+        isEmpty,
+      );
+      expect(
+        tampilan(layanan, 'Raka', 'Pengemudi')['pesanan'].single['chat'].length,
+        1,
+      );
+      expect(
+        tampilan(layanan, 'Dina', 'Pelanggan')['pesanan'].single['chat'].length,
+        1,
+      );
       expect(layanan.daftar.single['chat'].length, 1);
     },
   );

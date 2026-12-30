@@ -1,7 +1,13 @@
 id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
-alur-state	state	Baru menunggu pengemudi	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-state.txt	holds	2026-12-30T07:04:16Z	a4d0d0e	8b6289e60051ee8b
-alur-transition	transition	Hanya maju satu tahap	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-transition.txt	holds	2026-12-30T07:04:19Z	a4d0d0e	8b6289e60051ee8b
-alur-precondition	precondition	Tolak pengemudi luring	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-precondition.txt	holds	2026-12-30T07:04:12Z	a4d0d0e	8b6289e60051ee8b
-alur-postcondition	postcondition	Hanya pemenang melanjutkan	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-postcondition.txt	holds	2026-12-30T07:04:09Z	a4d0d0e	8b6289e60051ee8b
-alur-invariant	invariant	Total dan pengemudi tetap	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-invariant.txt	holds	2026-12-30T07:04:03Z	a4d0d0e	8b6289e60051ee8b
-alur-liveness	liveness	Pelanggan menerima status lewat socket	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-liveness.txt	holds	2026-12-30T07:04:06Z	a4d0d0e	8b6289e60051ee8b
+alur-state	state	Baru menunggu pengemudi	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-state.txt	holds	2026-12-30T07:20:03Z	e5f4c16	6e68b80d2280cce0
+alur-transition	transition	Hanya maju satu tahap	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-transition.txt	holds	2026-12-30T07:20:10Z	e5f4c16	6e68b80d2280cce0
+alur-precondition	precondition	Tolak pengemudi luring	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-precondition.txt	holds	2026-12-30T07:19:55Z	e5f4c16	6e68b80d2280cce0
+alur-postcondition	postcondition	Hanya pemenang melanjutkan	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-postcondition.txt	holds	2026-12-30T07:19:50Z	e5f4c16	6e68b80d2280cce0
+alur-invariant	invariant	Total dan pengemudi tetap	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-invariant.txt	holds	2026-12-30T07:19:40Z	e5f4c16	6e68b80d2280cce0
+alur-liveness	liveness	Pelanggan menerima status lewat socket	lib/layanan.dart,bin/server.dart	6e68b80d2280cce0	dart test/alur.dart	sampled	verify/red/alur-liveness.txt	holds	2026-12-30T07:19:46Z	e5f4c16	6e68b80d2280cce0
+waived-android-app-src-main-kotlin-id-ngojek-ngojek-mainactivity-kt	waived	Flutter-generated platform bootstrap without application order rules	android/app/src/main/kotlin/id/ngojek/ngojek/MainActivity.kt	bd7f498426444199				waived	2026-12-30T07:16:08Z	e5f4c16	
+waived-ios-runner-appdelegate-swift	waived	Flutter-generated platform bootstrap without application order rules	ios/Runner/AppDelegate.swift	f6a40c41290b7d01				waived	2026-12-30T07:16:10Z	e5f4c16	
+waived-ios-runner-runner-bridging-header-h	waived	Flutter-generated platform bootstrap without application order rules	ios/Runner/Runner-Bridging-Header.h	25eb99cc99546d00				waived	2026-12-30T07:16:12Z	e5f4c16	
+waived-ios-runner-scenedelegate-swift	waived	Flutter-generated platform bootstrap without application order rules	ios/Runner/SceneDelegate.swift	38ac71692a15429e				waived	2026-12-30T07:16:14Z	e5f4c16	
+waived-ios-runnertests-runnertests-swift	waived	Flutter-generated platform bootstrap without application order rules	ios/RunnerTests/RunnerTests.swift	7d1e0cdb4fc6450c				waived	2026-12-30T07:16:16Z	e5f4c16	
+layar	postcondition	Home and merchant entry render at 320 390 430	lib/main.dart	42a7564400689849	flutter test --no-pub test/widget_test.dart	sampled	verify/red/layar.txt	holds	2026-12-30T07:16:20Z	e5f4c16	42a7564400689849
