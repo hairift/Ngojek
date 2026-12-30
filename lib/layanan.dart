@@ -90,7 +90,10 @@ class Layanan {
       'pesanan': hasil,
       'posisi': {
         for (final p in hasil)
-          if (posisi.containsKey(p['driver'])) p['driver']: posisi[p['driver']],
+          if (p['user'] == id &&
+              (p['status'] == 2 || p['status'] == 3) &&
+              posisi.containsKey(p['driver']))
+            p['driver']: posisi[p['driver']],
       },
       'online': posisi.containsKey(id),
       'peran': peran,
@@ -192,7 +195,7 @@ class Layanan {
           switch (aksi) {
             case 'batal':
               wajib(
-                (p['user'] == id && s <= 1) || (p['mitra'] == id && s == 0),
+                (p['user'] == id && s <= 2) || (p['mitra'] == id && s == 0),
               );
               p['status'] = 5;
             case 'chat':

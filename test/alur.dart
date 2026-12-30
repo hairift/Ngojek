@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'dart:convert';
 
-import '../lib/layanan.dart';
+import 'package:ngojek/layanan.dart';
+
 import '../bin/server.dart' as api;
 
 void cek(bool ok) {
@@ -68,6 +69,7 @@ Future<void> main() async {
     l.proses(id, 'Pengemudi', {...ambil, 'status': i});
   }
   tolak(() => l.proses(id, 'Pengemudi', {...ambil, 'status': 4}));
+  cek(l.lihat('u', 'Pelanggan')['posisi'].isEmpty);
   final akhir = Layanan(file).daftar.single;
   cek(
     akhir['total'] == a['total'] &&

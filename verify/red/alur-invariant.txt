@@ -1,0 +1,6 @@
+Unhandled exception:
+Bad state: Aturan pesanan gagal
+#0      cek (file:///D:/Project-Kuliah/Ngojek/ngojek/.100x/cacat/test/alur.dart:8:12)
+#1      main (file:///D:/Project-Kuliah/Ngojek/ngojek/.100x/cacat/test/alur.dart:72:3)
+<asynchronous suspension>
+FAIL alur-invariant • kode cacat, exit 255

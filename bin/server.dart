@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 
-import '../lib/layanan.dart';
+import 'package:ngojek/layanan.dart';
 
 Future<HttpServer> jalankan(
   Layanan layanan,
@@ -62,7 +62,16 @@ Future<void> main() async {
   final env = Platform.environment;
   final Data akun = jsonDecode(env['AKUN'] ?? '{}');
   wajib(
-    akun.isNotEmpty && akun.keys.every((k) => k.length >= 24),
+    akun.values.every(
+          (a) =>
+              a is List &&
+              a.length == 2 &&
+              a[0] is String &&
+              ['Pelanggan', 'Mitra', 'Pengemudi'].contains(a[1]),
+        ) &&
+        akun.values.map((a) => a[0]).toSet().length == akun.length &&
+        akun.values.any((a) => a[0] == 'dapur' && a[1] == 'Mitra') &&
+        akun.keys.every((k) => k.length >= 24),
     'Atur AKUN sesuai README',
   );
   final s = await jalankan(

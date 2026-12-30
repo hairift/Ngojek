@@ -1,0 +1,7 @@
+id	kind	property	covers	covers_hash	command	level	red	status	checked_at	commit	ran_hash
+alur-state	state	Baru menunggu pengemudi	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-state.txt	holds	2026-12-30T07:04:16Z	a4d0d0e	8b6289e60051ee8b
+alur-transition	transition	Hanya maju satu tahap	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-transition.txt	holds	2026-12-30T07:04:19Z	a4d0d0e	8b6289e60051ee8b
+alur-precondition	precondition	Tolak pengemudi luring	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-precondition.txt	holds	2026-12-30T07:04:12Z	a4d0d0e	8b6289e60051ee8b
+alur-postcondition	postcondition	Hanya pemenang melanjutkan	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-postcondition.txt	holds	2026-12-30T07:04:09Z	a4d0d0e	8b6289e60051ee8b
+alur-invariant	invariant	Total dan pengemudi tetap	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-invariant.txt	holds	2026-12-30T07:04:03Z	a4d0d0e	8b6289e60051ee8b
+alur-liveness	liveness	Pelanggan menerima status lewat socket	lib/layanan.dart,bin/server.dart	8b6289e60051ee8b	dart test/alur.dart	sampled	verify/red/alur-liveness.txt	holds	2026-12-30T07:04:06Z	a4d0d0e	8b6289e60051ee8b

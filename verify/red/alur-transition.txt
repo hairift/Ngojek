@@ -1,0 +1,7 @@
+Unhandled exception:
+TimeoutException after 0:00:05.000000: Future not completed
+#0      Future.timeout.<anonymous closure> (dart:async/future_impl.dart:1042:24)
+<asynchronous suspension>
+#1      main (file:///D:/Project-Kuliah/Ngojek/ngojek/.100x/cacat/test/alur.dart:61:14)
+<asynchronous suspension>
+FAIL alur-transition • kode cacat, exit 255
