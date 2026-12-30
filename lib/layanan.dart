@@ -49,6 +49,11 @@ List titik(List t) {
 class Layanan {
   final File? berkas;
   final Map<String, List> posisi = {};
+  final kendaraan = <String, int>{};
+  bool cocok(String id, Data p) =>
+      posisi[id] != null &&
+      kendaraan[id] == (p['tipe'] == 3 ? 0 : p['tipe']) &&
+      jarak(posisi[id]!, p['asal']) <= 15;
   Data data = {
     'pesanan': [],
     'menu': [
@@ -82,7 +87,7 @@ class Layanan {
               peran == 'Pengemudi' &&
                   p['status'] == 1 &&
                   posisi[id] != null &&
-                  jarak(posisi[id]!, p['asal']) <= 15,
+                  cocok(id, p),
         )
         .toList();
     return {
@@ -104,7 +109,7 @@ class Layanan {
   // Semua validasi dan mutasi berlangsung sinkron di satu isolate.
   void proses(String id, String peran, Data a) {
     final aksi = a['aksi'];
-    final sebelum = jsonEncode(data);
+    final sebelum = aksi == 'posisi' ? null : jsonEncode(data);
     try {
       switch (aksi) {
         case 'posisi':
@@ -112,7 +117,10 @@ class Layanan {
           if (a['titik'] == null) {
             posisi.remove(id);
           } else {
+            final int tipe = a['kendaraan'] ?? 0;
+            wajib(tipe >= 0 && tipe <= 2);
             posisi[id] = titik(a['titik']);
+            kendaraan[id] = tipe;
           }
           return;
         case 'menu':
@@ -211,7 +219,7 @@ class Layanan {
                 wajib(
                   peran == 'Pengemudi' &&
                       posisi[id] != null &&
-                      jarak(posisi[id]!, p['asal']) <= 15 &&
+                      cocok(id, p) &&
                       !daftar.any((q) => q['driver'] == id && q['status'] < 4),
                   'Tidak dapat mengambil pesanan',
                 );
@@ -230,7 +238,9 @@ class Layanan {
           ..renameSync(berkas!.path);
       }
     } catch (_) {
-      data = jsonDecode(sebelum);
+      if (sebelum != null) {
+        data = jsonDecode(sebelum);
+      }
       rethrow;
     }
   }

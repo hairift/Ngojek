@@ -11,9 +11,13 @@ Future<HttpServer> jalankan(
 }) async {
   final server = await HttpServer.bind(host, port);
   final klien = <WebSocket, List>{};
-  void siarkan() {
+  void siarkan({bool gps = false}) {
     for (final e in klien.entries) {
-      e.key.add(jsonEncode(layanan.lihat(e.value[0], e.value[1])));
+      final hasil = layanan.lihat(e.value[0], e.value[1]);
+      if (gps) {
+        hasil.remove('menu');
+      }
+      e.key.add(jsonEncode(hasil));
     }
   }
 
@@ -33,8 +37,9 @@ Future<HttpServer> jalankan(
       await for (final pesan in ws) {
         try {
           wajib(pesan is String && pesan.length < 700000);
-          layanan.proses(identitas[0], identitas[1], jsonDecode(pesan));
-          siarkan();
+          final Data aksi = jsonDecode(pesan);
+          layanan.proses(identitas[0], identitas[1], aksi);
+          siarkan(gps: aksi['aksi'] == 'posisi');
         } catch (e) {
           ws.add(
             jsonEncode({

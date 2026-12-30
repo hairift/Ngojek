@@ -53,7 +53,7 @@ Widget kotak(Widget anak, {Color warna = Colors.white, double jarak = 16}) =>
         color: warna,
         borderRadius: BorderRadius.circular(24),
       ),
-      child: anak,
+      child: Material(type: MaterialType.transparency, child: anak),
     );
 Widget tombol(String s, VoidCallback? aksi) => SizedBox(
   width: double.infinity,
@@ -110,7 +110,7 @@ class Rumah extends StatefulWidget {
 }
 
 class _RumahState extends State<Rumah> {
-  int tab = 0;
+  int tab = 0, kendaraan = 0;
   String peran = 'Pelanggan', id = 'Dina', alamat = '', token = '';
   final penyimpanan = const FlutterSecureStorage();
   WebSocket? ws;
@@ -201,6 +201,9 @@ class _RumahState extends State<Rumah> {
             return;
           }
           setState(() {
+            if (d['menu'] == null) {
+              d['menu'] = data['menu'];
+            }
             data = d;
             peran = d['peran'];
             id = d['id'];
@@ -280,8 +283,16 @@ class _RumahState extends State<Rumah> {
           Row(
             children: [
               gambar('logo', 43),
-              tebal('Ngojek', 25),
-              const Spacer(),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: tebal('Ngojek', 25),
+                  ),
+                ),
+              ),
+
               ActionChip(
                 avatar: Icon(
                   latihan ? Icons.school_outlined : Icons.circle,
@@ -528,6 +539,26 @@ class _RumahState extends State<Rumah> {
     ruang(),
     if (latihan) ...[pilihPeran(), ruang()],
     if (peran == 'Pengemudi') ...[
+      Wrap(
+        spacing: 8,
+        children: [
+          for (int i = 0; i < 3; i++)
+            ChoiceChip(
+              label: Text(jenis[i]),
+              selected: kendaraan == i,
+              showCheckmark: false,
+              onSelected: data['online']
+                  ? null
+                  : (_) => setState(() => kendaraan = i),
+            ),
+        ],
+      ),
+      Text(
+        data['online']
+            ? 'Nonaktifkan untuk mengganti kendaraan.'
+            : 'Motor juga menerima pesanan kuliner.',
+      ),
+      ruang(8),
       kotak(
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -564,12 +595,12 @@ class _RumahState extends State<Rumah> {
   void aktif(bool nilai) async {
     await gps?.cancel();
     if (!nilai) {
-      kirim({'aksi': 'posisi', 'titik': null});
+      kirim({'aksi': 'posisi', 'kendaraan': kendaraan, 'titik': null});
       return;
     }
     final t = latihan ? tempat[0] : await koordinat();
     if (t == null || !mounted) return;
-    kirim({'aksi': 'posisi', 'titik': t});
+    kirim({'aksi': 'posisi', 'kendaraan': kendaraan, 'titik': t});
     if (!latihan) {
       gps =
           Geolocator.getPositionStream(
@@ -577,6 +608,7 @@ class _RumahState extends State<Rumah> {
           ).listen(
             (p) => kirim({
               'aksi': 'posisi',
+              'kendaraan': kendaraan,
               'titik': ['Pengemudi', p.latitude, p.longitude],
             }),
             onError: (_) => info('GPS terputus'),
@@ -624,7 +656,7 @@ class _RumahState extends State<Rumah> {
             Text(
               [
                 'Pilih Mitra untuk menyiapkan makanan.',
-                'Pilih Pengemudi dan aktifkan sakelar untuk mengambil pesanan.',
+                'Pilih Pengemudi, pilih kendaraan yang sesuai, lalu aktifkan sakelar.',
                 'Pengemudi dapat memulai perjalanan.',
                 'Pengemudi menyelesaikan pesanan setelah pembayaran.',
               ][s],
