@@ -56,7 +56,7 @@ class Layanan {
       jarak(posisi[id]!, p['asal']) <= 15;
   Data data = {
     'pesanan': [],
-    'menu': [
+    'menu': <Data>[
       for (int i = 0; i < 3; i++)
         {
           'id': i,
